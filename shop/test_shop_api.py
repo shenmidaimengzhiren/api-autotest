@@ -64,6 +64,12 @@ class TestRegister:
         resp = register(client, "user_" + secrets.token_hex(4), password="a")
         print("实际返回:", resp.status_code, resp.get_json())
         assert resp.status_code == 400, "缺陷！系统没有校验密码长度，1 位密码也能注册"
+    def test_register_password_six_chars(self, client):
+        """边界：密码恰好 6 位，应该注册成功"""
+        resp = register(client, "user_" + secrets.token_hex(4), password="123456")
+        assert resp.status_code == 201
+        assert resp.get_json()["data"]["balance"] == 1000
+
 
     def test_register_duplicate_username(self, client):
         """反向：重复注册 → 409"""
@@ -183,6 +189,21 @@ class TestCreateOrder:
         resp = client.post("/api/orders", headers=auth_header(token), json={
             "product_id": 1, "qty": 0})
         assert resp.status_code == 400
+    def test_order_qty_over_stock(self, auth):
+        """边界：购买数量(11)超过库存(10)"""
+        client, token, _ = auth
+        resp = client.post("/api/orders", headers=auth_header(token), json={
+            "product_id": 1, "qty": 11})
+        assert resp.status_code == 409
+        assert "库存不足" in resp.get_json()["message"]
+    def test_order_qty_not_number(self, auth):
+        """异常：数量传了字符串而不是数字"""
+        client, token, _ = auth
+        resp = client.post("/api/orders", headers=auth_header(token), json={
+            "product_id": 1, "qty": "abc"})
+        assert resp.status_code == 400
+        assert "数量" in resp.get_json()["message"]
+
 
     @pytest.mark.parametrize("headers_desc,headers", [
         ("不带 token", {}),
