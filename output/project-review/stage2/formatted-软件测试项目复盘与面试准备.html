@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>软件测试项目复盘与面试准备</title>
+<style>
+:root {
+  --ff-body: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-mono: "Consolas", monospace;
+  --fs-title: 24pt;
+  --fs-h1: 17pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12pt;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --lh-body: 1.55;
+  --color-primary: #1F4E79;
+  --color-text: #222222;
+  --color-muted: #666666;
+  --color-border: #C9D3DD;
+  --color-bg: #F3F6F9;
+  --spacing-paragraph: 0.65em;
+  --spacing-section: 1.6em;
+  --spacing-block: 0.9em;
+  --page-content-width: 16.5cm;
+}
+@page { margin: 2.2cm 2.2cm 2.0cm 2.2cm; @bottom-center { content: counter(page); } }
+body { max-width: var(--page-content-width); margin-left: auto; margin-right: auto; font-family: var(--ff-body); color: var(--color-text); }
+h1 { font-family: var(--ff-heading); font-size: var(--fs-title); color: var(--color-primary); font-weight: var(--fw-bold); line-height: 1.3; margin: 0 0 var(--spacing-section) 0; }
+h2 { font-family: var(--ff-heading); font-size: var(--fs-h1); color: var(--color-primary); font-weight: var(--fw-bold); margin: var(--spacing-section) 0 var(--spacing-block) 0; }
+h3 { font-family: var(--ff-heading); font-size: var(--fs-h2); color: var(--color-text); font-weight: var(--fw-bold); margin: var(--spacing-block) 0 var(--spacing-paragraph) 0; }
+p { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); text-indent: 2em; margin: 0 0 var(--spacing-paragraph) 0; }
+ul, ol { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); margin: 0 0 var(--spacing-paragraph) 0; padding-left: 1.6em; }
+li { margin-bottom: 0.25em; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 var(--spacing-block) 0; font-family: var(--ff-body); font-size: var(--fs-body); }
+th, td { border: 1px solid var(--color-border); padding: 0.4em 0.55em; text-align: left; vertical-align: top; line-height: 1.45; }
+th { background: var(--color-bg); color: var(--color-primary); font-weight: var(--fw-bold); }
+td:first-child { font-weight: var(--fw-bold); }
+blockquote { margin: var(--spacing-block) 0; padding: 0.5em 0.8em; background: var(--color-bg); border-left: 4px solid var(--color-primary); }
+blockquote p { text-indent: 0; margin: 0; }
+code { font-family: var(--ff-mono); font-size: var(--fs-small); }
+a { color: var(--color-primary); text-decoration: none; }
+.note { color: var(--color-muted); font-size: var(--fs-small); }
+</style>
+</head>
+<body>
+<section role="body">
+<h1>软件测试项目复盘与面试准备</h1>
+
+<h2>一、项目速览</h2>
+<p>这是一个以 Python + pytest 为核心的软件测试实践项目，围绕 GitHub 公开 API、自建 Flask 商城、SQLite 数据库和 Selenium 登录页面，完成了接口自动化、业务规则测试、数据库校验、UI 自动化与持续集成的完整闭环。</p>
+<table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>项目名称</td><td>GitHub API 接口自动化与模拟商城测试项目</td></tr>
+<tr><td>项目仓库</td><td>https://github.com/shenmidaimengzhiren/api-autotest</td></tr>
+<tr><td>测试规模</td><td>38 条用例：GitHub API 12、商城接口 22、数据库校验 2、UI 2</td></tr>
+<tr><td>技术栈</td><td>Python、requests、pytest、pytest-html、Flask、SQLite、Selenium</td></tr>
+<tr><td>工程能力</td><td>分层设计、fixture、参数化、显式等待、Git、GitHub Actions</td></tr>
+<tr><td>当前状态</td><td>本地与远端 main 同步，38 条用例收集成功，CI 配置完整</td></tr>
+</tbody>
+</table>
+<blockquote><p>说明：这是学习与求职展示项目，不是企业生产项目。面试时应如实说明“自建模拟业务系统”，不要包装成真实公司项目。</p></blockquote>
+
+<h2>二、项目复盘</h2>
+<p>下面从项目目标、测试模块、关键设计和缺陷闭环四个方面，回顾项目的实际建设过程。</p>
+<h3>（一）项目背景与目标</h3>
+<p>项目最初用于练习接口自动化，随后逐步扩展为多类型测试项目。目标不是单纯堆积框架，而是建立一套可重复执行、可定位失败、可持续集成的测试流程。</p>
+<h3>（二）四个测试模块</h3>
+<ol>
+<li><strong>GitHub API 接口自动化：</strong>使用 requests 封装公开 API，覆盖正常查询、404、用户与仓库关联查询，通过参数化生成多条独立用例。</li>
+<li><strong>商城业务接口测试：</strong>自建 Flask 商城后端，覆盖注册、登录、商品、下单、鉴权和订单查询，重点验证库存、余额、token 与越权规则。</li>
+<li><strong>数据库校验：</strong>下单成功后订单写入 SQLite，测试不仅检查接口返回，还查询订单字段并核对订单总数变化。</li>
+<li><strong>Selenium UI 自动化：</strong>自动打开登录页，完成正确登录与错误密码两个场景，使用显式等待判断页面提示。</li>
+</ol>
+<h3>（三）关键设计</h3>
+<ul>
+<li><strong>分层设计：</strong>用例层负责断言，封装层负责发请求，conftest.py 提供公共 fixture，降低重复代码。</li>
+<li><strong>参数化数据驱动：</strong>一个测试函数覆盖多组用户或异常输入，单条失败不影响其他用例。</li>
+<li><strong>业务联动断言：</strong>下单后同时核对余额扣减、库存扣减和订单落库，避免只验证“接口说成功”。</li>
+<li><strong>测试数据隔离：</strong>每条用例使用随机用户名，减少用例之间相互影响。</li>
+<li><strong>持续集成：</strong>代码推送后自动安装依赖、执行全部测试并上传 HTML 报告。</li>
+</ul>
+<h3>（四）一次真实的缺陷闭环</h3>
+<p>新增“密码只有 1 位”的注册用例时，系统返回 201，用例按预期失败，暴露缺少密码强度校验的问题。随后在注册接口补充“密码至少 6 位”的规则，回归后用例由红转绿。</p>
+<p>这个过程体现了测试工程师的核心价值：从需求推导边界、编写用例、执行验证、推动修复、完成回归。</p>
+
+<h2>三、简历项目经历</h2>
+<p>以下内容按“项目描述—主要职责—项目成果”的顺序组织，可直接改写后放入简历。</p>
+<h3>项目名称</h3>
+<p>GitHub API 接口自动化与模拟商城测试项目</p>
+<h3>项目描述</h3>
+<p>基于 Python + pytest 搭建多类型自动化测试项目，覆盖公开 REST API、自建商城接口、SQLite 数据持久化与 Selenium 登录页面，并接入 GitHub Actions 实现提交后自动回归。</p>
+<h3>主要职责</h3>
+<ul>
+<li>使用 requests 封装 GitHub 用户与仓库接口，基于 pytest 实现状态码、关键字段和异常场景断言。</li>
+<li>设计并实现 22 条商城接口用例，覆盖注册、登录、token 鉴权、库存与余额校验、订单查询及越权访问。</li>
+<li>使用 SQLite 完成订单落库，并通过 SQL 查询验证订单字段与订单总数，补足“接口返回成功但数据未正确存储”的校验盲区。</li>
+<li>使用 Selenium 实现登录成功与错误密码 2 条 UI 用例，结合显式等待提升脚本稳定性。</li>
+<li>通过 fixture、参数化和分层设计降低重复代码，使用 GitHub Actions 自动执行全部 38 条用例并保留测试报告。</li>
+</ul>
+<h3>项目成果</h3>
+<ul>
+<li>累计实现 38 条自动化用例，覆盖接口、业务规则、数据库与 UI 四类验证。</li>
+<li>通过弱密码边界用例发现注册接口缺陷，推动补充密码长度校验并完成回归。</li>
+<li>建立 Git 提交与 CI 自动回归流程，测试结果可通过 GitHub Actions 和 HTML 报告追溯。</li>
+</ul>
+<h3>简历精简版</h3>
+<blockquote><p>基于 Python + pytest 开发接口自动化测试项目，覆盖 GitHub API 与自建商城业务，累计 38 条用例；使用 SQLite 实现订单落库与数据库断言，使用 Selenium 补充登录页面自动化，并接入 GitHub Actions 实现推送后自动回归、测试报告留存。</p></blockquote>
+
+<h2>四、面试高频问答</h2>
+<p>以下回答围绕本项目真实实现展开，建议理解后用自己的语言表达，不要逐字背诵。</p>
+<h3>1. 请介绍这个项目解决了什么问题？</h3>
+<p>项目建立了一套从接口请求、业务校验、数据库验证到页面自动化的测试流程。它不只是验证接口状态码，还关注库存、余额、权限和数据是否真正落库，并通过 CI 自动发现回归问题。</p>
+<h3>2. 你为什么选择 pytest？</h3>
+<p>pytest 支持参数化、fixture、失败定位和 HTML 报告插件，用例编写简洁，扩展成本低。项目中用参数化覆盖多组输入，用 fixture 管理测试客户端、登录状态和浏览器生命周期。</p>
+<h3>3. 参数化有什么好处？</h3>
+<p>把测试数据与测试逻辑分离，一个函数可以生成多条独立用例。新增数据时不必复制代码，失败报告也能明确显示是哪组数据出错。</p>
+<h3>4. 接口断言应该检查哪些内容？</h3>
+<p>通常检查状态码、响应结构、关键字段、错误信息和业务结果。商城下单不能只看 201，还要验证余额、库存以及数据库中的订单数据。</p>
+<h3>5. 什么是数据库校验？为什么需要？</h3>
+<p>数据库校验是接口返回后，直接查询持久化数据，确认业务结果真实发生。它可以发现“接口返回成功，但订单没有保存”或“字段写错”的问题。</p>
+<h3>6. 如何测试越权访问？</h3>
+<p>准备两个不同用户，用户 A 下单后拿到订单号，再使用用户 B 的 token 查询该订单，预期返回 403。项目中对应实现了这一场景。</p>
+<h3>7. 如何保证测试之间互不干扰？</h3>
+<p>使用随机用户名生成独立账号，让每条用例准备自己的数据；fixture 在用例结束后清理资源。项目中通过随机用户名降低注册用例之间的冲突。</p>
+<h3>8. Selenium 中隐式等待和显式等待有什么区别？</h3>
+<p>隐式等待设置一个全局等待时间；显式等待针对具体条件，例如等待“登录成功”文字出现。项目在结果断言处使用显式等待，避免固定 sleep。</p>
+<h3>9. CI 的价值是什么？</h3>
+<p>CI 在代码提交后自动搭建环境、安装依赖并运行测试，减少“我电脑上能跑”的环境差异。失败时还能下载报告，快速定位问题。</p>
+<h3>10. 你遇到过最有代表性的缺陷是什么？</h3>
+<p>弱密码注册缺陷。测试预期 1 位密码应被拒绝，实际返回 201；修复为密码至少 6 位后回归通过。这个案例可以说明我具备边界值分析和缺陷回归意识。</p>
+<h3>11. 项目有哪些不足？</h3>
+<p>部分 GitHub API 用例依赖公开网络和真实用户数据，可能受到限流或数据变化影响；商城 token、用户和商品仍使用简化实现，不能完全代表生产环境。后续应使用可控测试环境和更完善的测试数据管理。</p>
+<h3>12. 如果继续优化，你会做什么？</h3>
+<p>优先完善测试数据隔离与清理机制，补充 Allure 报告和历史趋势，再增加接口幂等、并发下单、token 过期等复杂场景。</p>
+
+<h2>五、后续 30 天提升计划</h2>
+<table>
+<thead><tr><th>时间</th><th>目标</th><th>交付物</th></tr></thead>
+<tbody>
+<tr><td>第 1 周</td><td>熟悉接口测试设计与 SQL 查询</td><td>独立写 10 条业务用例，覆盖边界、异常、权限</td></tr>
+<tr><td>第 2 周</td><td>提升 pytest 工程能力</td><td>整理 fixture、参数化和失败重试策略</td></tr>
+<tr><td>第 3 周</td><td>补强数据库与 UI 自动化</td><td>完成查库断言与 3 个核心页面流程</td></tr>
+<tr><td>第 4 周</td><td>求职表达与项目复盘</td><td>准备 3 个项目故事，完成一次模拟面试</td></tr>
+</tbody>
+</table>
+
+<h2>六、面试表达提醒</h2>
+<ul>
+<li>先说项目目标，再说自己的做法，最后说结果与不足。</li>
+<li>区分“我独立完成”和“在指导下完成”，不要夸大经验。</li>
+<li>被问到数据时，重点讲清口径：38 条用例由哪几类组成。</li>
+<li>主动说明项目是学习/模拟项目，并讲清与真实企业项目的差距。</li>
+</ul>
+<p class="note">本文基于当前仓库 README、提交记录与测试代码整理，数据核对日期：2026 年 12 月 15 日。</p>
+</section>
+</body>
+</html>

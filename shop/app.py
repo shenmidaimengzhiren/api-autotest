@@ -118,7 +118,8 @@ def create_order():
 
     if not isinstance(qty, int) or qty < 1:
         return jsonify({"code": 400, "message": "购买数量必须为正整数"}), 400
-
+    if product_id is None:
+        return jsonify({"code": 400, "message": "商品编号不能为空"}), 400
     product = products.get(product_id)
     if product is None:
         return jsonify({"code": 404, "message": "商品不存在"}), 404

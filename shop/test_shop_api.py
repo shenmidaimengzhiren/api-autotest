@@ -203,7 +203,17 @@ class TestCreateOrder:
             "product_id": 1, "qty": "abc"})
         assert resp.status_code == 400
         assert "数量" in resp.get_json()["message"]
-
+    def test_order_method_not_allowed(self, client):
+        """异常：下单接口只允许 POST，使用 GET 应返回 405"""
+        resp = client.get("/api/orders")
+        assert resp.status_code == 405
+    def test_order_missing_product_id(self, auth):
+        """异常：请求体缺少必填字段 product_id，应返回 400"""
+        client, token, _ = auth
+        resp = client.post("/api/orders", headers=auth_header(token), json={
+            "qty": 1})
+        assert resp.status_code == 400
+        assert "商品" in resp.get_json()["message"]
 
     @pytest.mark.parametrize("headers_desc,headers", [
         ("不带 token", {}),
