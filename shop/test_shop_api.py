@@ -214,6 +214,17 @@ class TestCreateOrder:
             "qty": 1})
         assert resp.status_code == 400
         assert "商品" in resp.get_json()["message"]
+
+    @pytest.mark.parametrize("qty", [0, -1, "abc", 1.5])
+    def test_order_invalid_qty_parameterized(self, auth, qty):
+        """参数化：非法数量应统一返回 400"""
+        client, token, _ = auth
+        resp = client.post("/api/orders", headers=auth_header(token), json={
+            "product_id": 1, "qty": qty})
+
+        assert resp.status_code == 400
+        assert "数量" in resp.get_json()["message"]
+
     def test_order_response_time(self, auth):
         """性能：下单接口响应时间应小于 2 秒"""
         client, token, _ = auth
