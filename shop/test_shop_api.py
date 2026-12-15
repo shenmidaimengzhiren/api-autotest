@@ -226,6 +226,25 @@ class TestCreateOrder:
         assert resp.status_code == 201
         assert elapsed < 2, f"下单响应过慢：{elapsed:.3f} 秒"
 
+        # 响应结构校验：检查返回的数据和字段类型
+        body = resp.get_json()
+        assert isinstance(body, dict), "响应必须是 JSON 对象"
+        assert "data" in body, "响应缺少 data 字段"
+
+        order = body["data"]
+        assert isinstance(order, dict), "data 必须是对象"
+
+        required_fields = ["order_id", "username", "product_id", "qty", "amount", "status"]
+        for field in required_fields:
+            assert field in order, f"订单缺少字段：{field}"
+
+        assert isinstance(order["qty"], int), "qty 必须是整数"
+        assert isinstance(order["amount"], (int, float)), "amount 必须是数字"
+        assert isinstance(order["username"], str), "username 必须是字符串"
+        assert isinstance(order["status"], str), "status 必须是字符串"
+
+
+
 
     @pytest.mark.parametrize("headers_desc,headers", [
         ("不带 token", {}),
