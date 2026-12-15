@@ -16,7 +16,14 @@
 from flask import Flask, request, jsonify
 import secrets
 
+# 引入订单数据库模块（下单成功后把订单真正存进 SQLite）
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+import order_db
+
 app = Flask(__name__)
+order_db.init_db()  # 启动时先建好 orders 表（已存在则跳过）
 
 # ---------------- 内存数据库 ----------------
 
@@ -135,6 +142,7 @@ def create_order():
         "amount": amount,
         "status": "已支付",
     }
+    order_db.save_order(orders[order_id])  # 落库：把订单真正写进数据库
     return jsonify({"code": 201, "message": "下单成功", "data": orders[order_id]}), 201
 
 
