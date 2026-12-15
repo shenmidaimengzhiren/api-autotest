@@ -6,7 +6,7 @@
 """
 
 import secrets
-
+import time 
 import pytest
 
 # ---------------- 通用小工具（测试内部的封装） ----------------
@@ -214,6 +214,18 @@ class TestCreateOrder:
             "qty": 1})
         assert resp.status_code == 400
         assert "商品" in resp.get_json()["message"]
+    def test_order_response_time(self, auth):
+        """性能：下单接口响应时间应小于 2 秒"""
+        client, token, _ = auth
+
+        start = time.time()
+        resp = client.post("/api/orders", headers=auth_header(token), json={
+            "product_id": 1, "qty": 1})
+        elapsed = time.time() - start
+
+        assert resp.status_code == 201
+        assert elapsed < 2, f"下单响应过慢：{elapsed:.3f} 秒"
+
 
     @pytest.mark.parametrize("headers_desc,headers", [
         ("不带 token", {}),
