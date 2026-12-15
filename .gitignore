@@ -11,6 +11,9 @@ report.html
 # SQLite 数据库文件是运行产生的测试数据，不进版本库
 *.db
 
+# 本地 ChromeDriver 很大，且只适用于 Windows；CI 会自动管理驱动
+drivers/
+
 # 虚拟环境（以后会用到）
 .venv/
 venv/

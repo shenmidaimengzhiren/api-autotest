@@ -27,8 +27,13 @@
 .
 ├── shop/                   # 商城业务项目（被测系统 + 测试用例）
 │   ├── app.py              # 被测系统：注册/登录/token 鉴权/下单/订单查询
+│   ├── order_db.py         # SQLite 订单持久化（落库 + 查库）
 │   ├── conftest.py         # fixture：测试客户端、已登录用户
-│   └── test_shop_api.py    # 18 条用例：正向/反向/鉴权/越权/参数化
+│   ├── test_shop_api.py    # 22 条用例：正向/反向/鉴权/越权/参数化
+│   └── test_db_check.py    # 2 条数据库校验用例
+├── ui_demo_app.py          # Selenium 被测页面：极简登录页
+├── test_ui_login.py        # 2 条 UI 用例：登录成功 / 错误密码
+├── sql_practice.py         # SQLite 入门练习（SELECT / WHERE / COUNT）
 ├── api_github.py          # 封装层：接口定义、BASE_URL、超时时间
 ├── conftest.py            # pytest 公共配置文件，提供 fixture
 ├── test_github_api.py     # 用例层：基础用例（200 / 字段 / 404）
@@ -99,10 +104,23 @@ python -m pytest test_param.py -v
 | 鉴权 | 无 token / 伪造 token / 格式错误 | 安全场景参数化 |
 | 订单查询 | 查自己 / 查他人（越权 403）/ 订单不存在 | **越权访问**安全测试 |
 
-共 30 条用例（商城 18 + GitHub API 12），一次运行全部通过。
+共 36 条接口/数据库用例（商城 22 + 数据库校验 2 + GitHub API 12），一次运行全部通过；另有 2 条 Selenium UI 用例，项目合计 38 条。
 
 商城系统的业务规则特意模拟真实工作：token 鉴权、库存校验、余额校验、
 越权拦截，便于练习"从需求推导测试点"的完整过程。
+
+## Selenium UI 自动化
+
+`ui_demo_app.py` 提供一个极简登录页，`test_ui_login.py` 使用 Selenium 驱动 Chrome：
+
+- 打开登录页
+- 通过 `id` 定位用户名、密码输入框和登录按钮
+- 输入账号密码并点击
+- 使用显式等待断言页面出现“登录成功”或“登录失败”
+
+覆盖登录成功与错误密码两个场景。本地运行会打开浏览器，CI 中自动使用无头模式。
+ChromeDriver 在本地从国内镜像手动下载并放在 `drivers/`（已 gitignore），
+CI 中由 Selenium Manager 自动管理。
 
 ## 持续集成（CI）
 
