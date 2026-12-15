@@ -15,6 +15,15 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import pytest
 from app import app
+import order_db
+
+
+@pytest.fixture(autouse=True)
+def clean_test_orders():
+    """每条用例开始前、结束后都清空测试订单，避免测试间相互影响。"""
+    order_db.clear_orders()
+    yield
+    order_db.clear_orders()
 
 
 @pytest.fixture()

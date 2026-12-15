@@ -71,3 +71,12 @@ def count_orders():
     n = cursor.fetchone()[0]
     conn.close()
     return n
+
+
+def clear_orders():
+    """清空测试订单，仅用于隔离测试数据，不能用于生产业务代码。"""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM orders")
+    conn.commit()
+    conn.close()
