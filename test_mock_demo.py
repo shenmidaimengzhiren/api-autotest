@@ -49,3 +49,22 @@ def test_get_user_with_mock_timeout():
             api_github.get_user("octocat")
 
         mock_get.assert_called_once()
+
+
+def test_get_user_with_mock_not_found():
+    """模拟 GitHub 返回 404，验证用户不存在时的响应。"""
+    with patch("api_github.requests.get") as mock_get:
+        mock_get.return_value.status_code = 404
+        mock_get.return_value.json.return_value = {
+            "message": "Not Found",
+            "documentation_url": "https://docs.github.com/rest",
+        }
+
+        response = api_github.get_user("thisuserdoesnotexist")
+
+        assert response.status_code == 404
+        assert response.json()["message"] == "Not Found"
+        mock_get.assert_called_once_with(
+            "https://api.github.com/users/thisuserdoesnotexist",
+            timeout=10,
+        )
