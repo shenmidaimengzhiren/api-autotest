@@ -6,8 +6,21 @@
 #   3. 里面的 @pytest.fixture 可以被所有测试用例直接用
 # ─────────────────────────────────────────────
 import pytest
+from unittest.mock import patch
 
 import api_github
+
+
+@pytest.fixture
+def mock_requests_get():
+    """提供一个已经替换好的 requests.get 替身。
+
+    测试函数参数里写上 mock_requests_get，即可直接使用，不需要重复写 patch。
+    """
+    with patch("api_github.requests.get") as mock_get:
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.json.return_value = {}
+        yield mock_get
 
 
 @pytest.fixture
