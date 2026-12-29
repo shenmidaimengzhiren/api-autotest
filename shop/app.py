@@ -58,6 +58,9 @@ def register():
     data = request.get_json(silent=True) or {}
     username = data.get("username")
     password = data.get("password")
+    if isinstance(username, str):
+        username = username.strip()
+
 
     if not username or not password:
         return jsonify({"code": 400, "message": "用户名和密码不能为空"}), 400
@@ -79,6 +82,9 @@ def login():
     data = request.get_json(silent=True) or {}
     username = data.get("username")
     password = data.get("password")
+    if isinstance(username, str):
+        username = username.strip()
+
 
     user = users.get(username)
     if user is None or user["password"] != password:
@@ -116,7 +122,8 @@ def create_order():
     product_id = data.get("product_id")
     qty = data.get("qty", 1)
 
-    if not isinstance(qty, int) or qty < 1:
+    if isinstance(qty, bool) or not isinstance(qty, int) or qty < 1:
+
         return jsonify({"code": 400, "message": "购买数量必须为正整数"}), 400
     if product_id is None:
         return jsonify({"code": 400, "message": "商品编号不能为空"}), 400

@@ -24,3 +24,17 @@ def get_user_repos(username):
 def get_endpoint(path):
     """GET 任意路径 —— 通用方法，给异常路径的用例用"""
     return requests.get(f"{BASE_URL}{path}", timeout=TIMEOUT)
+
+
+def get_user_and_repos(username):
+    """关联接口：一个函数里连发两次请求。
+
+    第 1 次：GET /users/{username}        查用户信息
+    第 2 次：GET /users/{username}/repos  用第 1 次拿到的人名查仓库列表
+
+    真实业务里很常见（先登录拿 token，再带 token 查订单），
+    所以测试必须能分别校验「第 1 次」和「第 2 次」发了什么。
+    """
+    user = requests.get(f"{BASE_URL}/users/{username}", timeout=TIMEOUT)
+    repos = requests.get(f"{BASE_URL}/users/{username}/repos", timeout=TIMEOUT)
+    return user, repos

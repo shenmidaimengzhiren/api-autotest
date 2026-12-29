@@ -13,9 +13,16 @@ import os
 # 保证能 import 同目录的 app.py
 sys.path.insert(0, os.path.dirname(__file__))
 
+import copy
+
 import pytest
 from app import app
+import app as app_module
 import order_db
+
+# 导入时保存一份商品初始数据（库存等），每个用例前恢复，
+# 防止"上一条用例下单扣了库存"影响下一条用例的绝对库存断言。
+INITIAL_PRODUCTS = copy.deepcopy(app_module.products)
 
 
 @pytest.fixture(autouse=True)
@@ -24,6 +31,21 @@ def clean_test_orders():
     order_db.clear_orders()
     yield
     order_db.clear_orders()
+
+
+@pytest.fixture(autouse=True)
+def reset_memory_state():
+    """每条用例前重置 Flask 内存里的商品/用户/token/订单。
+
+    app.py 用模块级字典存这些数据，进程内不会自动重置；
+    不清的话，用例执行顺序一变，库存、用户名唯一性等断言就可能互相干扰。
+    """
+    app_module.products.clear()
+    app_module.products.update(copy.deepcopy(INITIAL_PRODUCTS))
+    app_module.users.clear()
+    app_module.tokens.clear()
+    app_module.orders.clear()
+    yield
 
 
 @pytest.fixture()

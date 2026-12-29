@@ -24,3 +24,7 @@ Thumbs.db
 
 # 工作区内部数据（记忆、会话记录），不属于项目代码
 .workbuddy/
+
+# Allure 报告产物
+allure-results/
+allure-report/

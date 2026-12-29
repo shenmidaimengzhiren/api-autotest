@@ -27,17 +27,25 @@
 .
 ├── shop/                   # 商城业务项目（被测系统 + 测试用例）
 │   ├── app.py              # 被测系统：注册/登录/token 鉴权/下单/订单查询
+│   ├── api_shop.py         # 商城接口封装层
 │   ├── order_db.py         # SQLite 订单持久化（落库 + 查库）
-│   ├── conftest.py         # fixture：测试客户端、已登录用户
-│   ├── test_shop_api.py    # 22 条用例：正向/反向/鉴权/越权/参数化
-│   └── test_db_check.py    # 2 条数据库校验用例
+│   ├── conftest.py         # fixture：测试客户端、已登录用户、订单自动清理
+│   ├── test_shop_api.py    # 29 条用例：正向/反向/鉴权/越权/参数化/响应时间/结构
+│   ├── test_db_check.py    # 2 条数据库校验用例
+│   ├── test_shop_flow.py   # 1 条完整业务流程用例（注册→登录→查余额→下单→查订单）
+│   ├── test_order_failure_state.py  # 2 条失败下单无副作用用例
+│   ├── test_order_qty_validation.py # 3 条数量类型边界用例
+│   ├── test_username_handling.py    # 1 条用户名首尾空格回归用例
+│   └── test_mock_shop_flow.py       # 5 条商城流程 Mock 用例
 ├── ui_demo_app.py          # Selenium 被测页面：极简登录页
 ├── test_ui_login.py        # 2 条 UI 用例：登录成功 / 错误密码
 ├── sql_practice.py         # SQLite 入门练习（SELECT / WHERE / COUNT）
 ├── api_github.py          # 封装层：接口定义、BASE_URL、超时时间
-├── conftest.py            # pytest 公共配置文件，提供 fixture
-├── test_github_api.py     # 用例层：基础用例（200 / 字段 / 404）
-├── test_param.py          # 用例层：参数化数据驱动用例
+├── conftest.py            # pytest 公共配置文件，提供 fixture 与 Mock fixture
+├── test_github_api.py     # 3 条 GitHub API 用例（Mock 化）
+├── test_param.py          # 9 条参数化数据驱动用例（Mock 化）
+├── test_mock_demo.py      # 6 条 Mock 场景用例（成功/404/超时）
+├── test_mock_multicall.py # 3 条多次请求 Mock 用例
 ├── requirements.txt       # 依赖清单
 ├── report.html            # 测试报告（运行后生成）
 └── .gitignore
@@ -104,7 +112,7 @@ python -m pytest test_param.py -v
 | 鉴权 | 无 token / 伪造 token / 格式错误 | 安全场景参数化 |
 | 订单查询 | 查自己 / 查他人（越权 403）/ 订单不存在 | **越权访问**安全测试 |
 
-共 36 条接口/数据库用例（商城 22 + 数据库校验 2 + GitHub API 12），一次运行全部通过；另有 2 条 Selenium UI 用例，项目合计 38 条。
+全项目共 **66 条用例**，一次运行全部通过（`66 passed`）：商城接口 29 + 数据库校验 2 + 商城流程/异常/回归/Mock 12 + Selenium UI 2 + GitHub API 12（已全面 Mock 化）+ Mock 专项 9 = 66。
 
 商城系统的业务规则特意模拟真实工作：token 鉴权、库存校验、余额校验、
 越权拦截，便于练习"从需求推导测试点"的完整过程。
@@ -136,13 +144,14 @@ README 顶部的徽章实时反映最近一次构建状态：
 
 ## 已知限制
 
-- 依赖公网访问 GitHub API，未登录状态下有调用频率限制（60 次/小时）
-- 断言值依赖真实用户数据（如 `octocat` 的 `id` 固定为 583231），
-  真实项目中应使用独立的测试环境与可控数据
+- GitHub API 用例已通过 `unittest.mock` 全面 Mock 化，不再依赖公网与 60 次/小时限流；
+  若后续要跑真实联调，需单独提供 token 或切换 `BASE_URL`
+- 商城系统为本地 Flask 模拟服务，测试使用 Flask test client 与独立 SQLite 测试库，
+  执行前后自动清理订单，避免用例间数据污染
 
 ## 后续计划
 
 - [ ] 引入 `conftest.py` 中的 session 级 fixture 复用 HTTP 连接
-- [ ] 接入 Allure 报告，支持用例分级与历史趋势
+- [x] 接入 Allure 报告，支持用例分级与历史趋势（`pytest --alluredir=allure-results` 后 `allure serve allure-results`）
 - [x] 接入 GitHub Actions，实现提交即触发回归
 - [ ] 补充 token 鉴权场景（Header 传 token，验证限流提升至 5000 次/小时）
